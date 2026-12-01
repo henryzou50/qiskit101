@@ -132,3 +132,12 @@ Timings on this M2 Max (12 cores, 64 GB), 5 configuration-recovery iterations, 1
 - ⚠️ **PowerPoint may have a dialog open.** My first export attempt launched PowerPoint; a later "quit" was refused ("User canceled"), so a dialog (probably a file-access prompt for a `probe.pptx` in the scratchpad) may still be showing. It's safe to dismiss/cancel it. No presentations of yours were touched.
 - Bug found via the slides: seeding `StatevectorSampler(seed=42)` with an int re-seeds every `run()`, so re-running the H cell always gave identical counts (bad for a "measurement is random" lesson), and the 20-repeat shot-noise chart collapsed to one dot per shot count. Notebook 01 and the image script now use `seed=np.random.default_rng(42)`: reproducible top to bottom, but random on re-runs.
 - The repo URL QR code on slide 3 points to github.com/henryzou50/qiskit101 (works only once the repo is public).
+
+### 03:40 — Fresh-environment end-to-end test: PASSED
+- Copied the repo to the scratchpad, created a **new Python 3.12 venv from `requirements.txt` only** (install: 37 s), and added the stand-in data to `data/`.
+- `verify_install.py`: all OK. `update_readmes()` produced correct tables in both READMEs.
+- `scripts/execute_notebooks.py` (the exact morning command): **01: 6 s, 02: 142 s, 03: 113 s, no error outputs.**
+- **Not tested:** Google Colab (the repo is private, and I can't drive Colab from here), a real Windows machine, and the live `submit`/`retrieve` calls against IBM Quantum (expired key). `retrieve` was exercised via its `save_results()` function with mock results; `job.metrics()` is wrapped so it can't block saving.
+
+### 03:45 — Link check
+- All 27 quantum.cloud.ibm.com links in the notebooks and READMEs return HTTP 200 (control: a made-up page returns 404). Docs pages were reorganized recently (e.g. save-credentials is now under `/ibm-quantum-compute/`), so I used the current canonical paths.
