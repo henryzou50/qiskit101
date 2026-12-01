@@ -1,0 +1,27 @@
+# Python / virtual environments
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Jupyter
+.ipynb_checkpoints/
+*/.ipynb_checkpoints/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Never commit IBM Quantum credentials
+qiskit-ibm.json
+.qiskit/
+*.env
+.env
+
+# Scratch output from build scripts
+slides/_render/
+*.log
