@@ -1,0 +1,15 @@
+{
+  "ghz_good_fraction": 0.98025,
+  "ghz_distinct": 17,
+  "ghz_shots": 4000,
+  "ghz_depth_before": 6,
+  "ghz_depth_after": 16,
+  "h_counts": {
+    "0": 505,
+    "1": 495
+  },
+  "bell_counts": {
+    "11": 494,
+    "00": 506
+  }
+}

@@ -56,7 +56,7 @@ def bars(counts, name, title, keys=None, color=VIOLET, figsize=(6, 4)):
     save(fig, name)
 
 
-sampler = StatevectorSampler(seed=42)
+sampler = StatevectorSampler(seed=np.random.default_rng(42))  # same as notebook 01
 
 # --- 1. Bloch spheres -------------------------------------------------------
 fig = plot_bloch_multivector(Statevector.from_label("0"), font_size=18, title="")
@@ -82,7 +82,7 @@ bars(counts_h, "hist_h.png", "H then measure (1000 shots)", keys=["0", "1"], fig
 
 # --- 4. Shot noise -----------------------------------------------------------
 shots_list = [10, 100, 1_000, 10_000, 100_000]
-rng_sampler = StatevectorSampler(seed=7)
+rng_sampler = StatevectorSampler(seed=np.random.default_rng(7))
 est = {s: [] for s in shots_list}
 for s in shots_list:
     for _ in range(20):
@@ -96,7 +96,7 @@ ax.set_xticks(range(len(shots_list)), [f"{s:,}" for s in shots_list])
 ax.set_xlabel("Shots per experiment")
 ax.set_ylabel("Estimated P(0)")
 ax.set_title("20 repeats at each shot count", color=INK)
-ax.legend(frameon=False, loc="upper right")
+ax.legend(frameon=False, loc="lower right")
 save(fig, "shot_noise.png")
 
 # --- 5. Bell state -----------------------------------------------------------
@@ -153,3 +153,12 @@ frac = sum(v for k, v in noisy_counts.items() if k in good) / 4000
 ax.set_title(f"5-qubit GHZ, noisy ibm_pittsburgh simulator: {frac:.1%} ideal outcomes", color=INK)
 save(fig, "hist_ghz_noisy.png")
 print(f"noisy GHZ good fraction = {frac:.3f}, distinct bitstrings = {len(noisy_counts)}")
+
+# Numbers quoted on the slides (read by scripts/build_slides.js)
+import json
+
+(OUT / "stats.json").write_text(json.dumps({
+    "ghz_good_fraction": frac, "ghz_distinct": len(noisy_counts), "ghz_shots": 4000,
+    "ghz_depth_before": ghz.depth(), "ghz_depth_after": isa_ghz.depth(),
+    "h_counts": counts_h, "bell_counts": counts_bell,
+}, indent=2))

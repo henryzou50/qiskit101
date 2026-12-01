@@ -57,7 +57,8 @@ qiskit101/
 │   ├── hardware_jobs.py       ← (instructor) submits/retrieves the hardware runs that fill data/
 │   ├── tutorial_circuits.py   ← (instructor) circuit construction shared with hardware_jobs.py
 │   ├── execute_notebooks.py   ← (instructor) re-runs all notebooks so the saved outputs are up to date
-│   └── build_slides.py        ← (instructor) regenerates the slide deck and its images
+│   ├── export_slide_images.py ← (instructor) regenerates the slide figures from notebook 01's code
+│   └── build_slides.js        ← (instructor) regenerates the slide deck (needs Node + pptxgenjs)
 └── DECISIONS.md               ← build log: choices, workarounds, and open items
 ```
 
