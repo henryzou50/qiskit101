@@ -1,7 +1,7 @@
 # Qiskit 101 + Sample-based Quantum Diagonalization (SQD)
 
 **Hands-on session · MRS Fall Meeting 2026 · Symposium: _Quantum Computing for Materials Science: Near- and Medium-Term Applications_**
-**Monday, December 1, 2026 · 3:50–5:30 pm**
+**Tuesday, December 1, 2026 · 3:50–5:30 pm**
 
 Welcome! This repo has everything for the hands-on session: setup instructions, three Jupyter notebooks, and the slides.
 It's written for **students and materials scientists who have never used Qiskit or done any quantum computing**. If you know some Python, you're ready.

@@ -1,6 +1,63 @@
 # DECISIONS.md
 
-_Running log of judgment calls made while building this repo overnight (Dec 1, 2026). Summary goes at the top when finished._
+_Build log for the overnight build (Dec 1, 2026). **Summary first**, then the detailed log in time order._
+
+## Summary: read this first
+
+### ⚠️ Hardware jobs: NOT submitted (your IBM Quantum API key has expired)
+Both saved accounts fail with *"Provided API key has expired."* So there are **no ibm_pittsburgh results yet**, and **no job IDs** (`data/job_ids.json` doesn't exist).
+Everything else is built and tested. The hardware sections of notebooks 02 and 03 are committed **without outputs** and fill in once you run the steps below.
+**Morning steps (about 5 min of your time, plus queue wait):**
+
+```bash
+cd ~/Documents/GitHub/qiskit101 && source .venv/bin/activate
+
+# 1. Create a new API key at https://quantum.cloud.ibm.com, then save it (overwrites the expired one).
+#    Prompts for the key so it doesn't land in your shell history:
+python -c "import getpass; from qiskit_ibm_runtime import QiskitRuntimeService as S; S.save_account(token=getpass.getpass('API key: '), instance=input('Instance CRN: '), set_as_default=True, overwrite=True)"
+
+# 2. Submit both jobs (1 SQD job: 100k shots; 1 SKQD job: 8 circuits × 500 shots). Job IDs go to data/job_ids.json immediately.
+python scripts/hardware_jobs.py submit
+
+# 3. Wait for both to finish, then save bitstrings + metadata to data/ (also fills the results tables in README.md and data/README.md)
+python scripts/hardware_jobs.py retrieve --wait
+
+# 4. Re-execute notebooks 02 and 03 so the committed outputs show the real hardware results (~2 min each)
+python scripts/execute_notebooks.py 02 03
+
+# 5. Look over the outputs (see "check before presenting"), then commit and push
+git add data notebooks README.md && git commit -m "Add ibm_pittsburgh hardware results" && git push
+```
+
+`hardware_jobs.py submit --dry-run` works without an account; it transpiles against FakePittsburgh as a sanity check.
+If ibm_pittsburgh has a very long queue: `submit --backend <other Heron>` works, but the notebooks load files named `*_ibm_pittsburgh_*` and draw the FakePittsburgh gate map, so you'd need to edit those two spots in each notebook.
+
+### What's in the repo
+| Item | Status |
+|---|---|
+| `README.md`: audience, agenda, quick start, layout, precomputed-results section (auto-filled table), links | ✅ |
+| `SETUP.md`: macOS / Windows / WSL / Colab, verify step, optional account, troubleshooting | ✅ |
+| `requirements.txt`: pinned; pip resolves **all binary wheels** for Windows x64, macOS arm64, and Linux x86_64 (Py 3.11–3.13) | ✅ |
+| `notebooks/01_qiskit_101.ipynb`: ~30 min, no account, 3 exercises with hidden solutions, fully executed (~8 s) | ✅ |
+| `slides/qiskit_101.pptx`: 17 slides + speaker notes, figures from notebook 01 | ✅ (please flip through once in PowerPoint; see the 03:10 log entry) |
+| `notebooks/02_sqd_tutorial.ipynb`: upstream copy + beginner notes + (a)/(b) toggle + laptop-friendly mode | ✅ code / ⏳ hardware outputs |
+| `notebooks/03_skqd_tutorial.ipynb`: same treatment; marked as the "finished early?" follow-up | ✅ code / ⏳ hardware outputs |
+| `scripts/`: `hardware_jobs.py`, `execute_notebooks.py`, `verify_install.py`, slide builders | ✅ |
+
+**Testing done:** the full "load saved results" path was run end to end in a **fresh venv built only from requirements.txt**, using synthetic stand-in data (same file formats; never committed). That covered all three notebooks, `verify_install.py`, the README table generator, and `execute_notebooks.py`.
+
+### Dependency / Windows caveats
+- **Windows:** contrary to the original assumption, `pyscf==2.15.0` and `ffsim==0.0.86` now ship native Windows x64 wheels, and pip resolves the whole requirements file to pre-built wheels on Windows. **Not tested on a real Windows machine.** SETUP.md presents native Windows as the first option, with WSL and Colab as fallbacks; the README says this clearly.
+- **Intel Macs and Windows-on-ARM:** no `ffsim` wheel, so notebooks 02–03 need Colab. Notebook 01 works anywhere.
+- **pyscf is pinned to 2.15.0, not 2.15.1,** because 2.15.1 has no Apple Silicon wheel.
+- Python 3.11–3.13 (3.12 recommended); 3.14 is too new.
+
+### Check before presenting
+1. **Make the GitHub repo public** (it's private). Colab badges, the Colab `git clone` cell, and the QR code on slide 3 all need it.
+2. After step 4: read the hardware outputs in 02/03, especially the energy error at the laptop-friendly `max_dim=300`, and confirm the "how to read these results" text still fits. Upstream got 14.7 mHa at `max_dim=1000`; expect somewhat worse at 300.
+3. **SQD post-processing default changed:** tutorial `max_dim=1000` took ~12.5 min on this M2 Max, so notebook 02 defaults to `LAPTOP_FRIENDLY=True` (`max_dim=300`, ~2 min here). Toggle documented in the notebook.
+4. Flip through `slides/qiskit_101.pptx` in PowerPoint (my visual QA used an approximate renderer). **PowerPoint may have a leftover dialog from my export attempt; it's safe to cancel.**
+5. The session date is **Tuesday**, Dec 1, 2026 (I double-checked; easy to get wrong).
 
 ## Log
 

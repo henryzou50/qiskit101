@@ -163,7 +163,7 @@ s.addText([
   { text: "Your first quantum circuits", options: { fontSize: 24, bold: true, color: C.background1, breakLine: true } },
   { text: " ", options: { fontSize: 10, breakLine: true } },
   { text: "MRS Fall Meeting 2026 · Quantum Computing for Materials Science", options: { breakLine: true } },
-  { text: "Hands-on session · Monday, December 1, 2026 · 3:50–5:30 pm" },
+  { text: "Hands-on session · Tuesday, December 1, 2026 · 3:50–5:30 pm" },
 ], { placeholder: "body" });
 s.addNotes(
   "Welcome everyone. In the next 30 minutes we'll go from 'what is a qubit?' to running circuits on a simulator of a real IBM quantum computer. " +

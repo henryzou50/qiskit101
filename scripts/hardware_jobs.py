@@ -6,6 +6,7 @@ Usage (from the repo root, with the virtual environment active):
     python scripts/hardware_jobs.py submit      # build, transpile, submit; saves data/job_ids.json
     python scripts/hardware_jobs.py status      # check on the jobs listed in data/job_ids.json
     python scripts/hardware_jobs.py retrieve    # once DONE: save bitstrings + metadata into data/
+    python scripts/hardware_jobs.py retrieve --wait   # poll every 2 min until DONE, then save
 
 Options:
     --backend NAME        default: ibm_pittsburgh
@@ -230,6 +231,19 @@ def cmd_retrieve(args):
         print("No jobs in data/job_ids.json yet. Run `submit` first.")
         return
     service = get_service(args.account)
+    if args.wait:
+        import time
+
+        pending = [e for e, i in job_ids.items() if (not args.only or e == args.only)]
+        while True:
+            states = {e: str(service.job(job_ids[e]["job_id"]).status()) for e in pending}
+            print(time.strftime("%H:%M:%S"), states, flush=True)
+            if any(st in ("ERROR", "CANCELLED") for st in states.values()):
+                print("A job failed; see the status above.")
+                break
+            if all(st == "DONE" for st in states.values()):
+                break
+            time.sleep(args.poll)
     for exp, info in job_ids.items():
         if args.only and exp != args.only:
             continue
@@ -239,7 +253,11 @@ def cmd_retrieve(args):
             print(f"{exp}: job {info['job_id']} is {status}; not ready yet.")
             continue
         result = job.result()
-        metrics = job.metrics() or {}
+        try:
+            metrics = job.metrics() or {}
+        except Exception as exc:  # metrics are nice-to-have; never block saving results
+            print(f"{exp}: could not fetch job metrics ({exc}); continuing")
+            metrics = {}
         timestamps = metrics.get("timestamps", {})
         job_meta = {
             "completed_utc": timestamps.get("finished"),
@@ -272,6 +290,9 @@ def main(argv=None):
     parser.add_argument("--account", default=None)
     parser.add_argument("--only", choices=list(EXPERIMENTS), default=None)
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--wait", action="store_true",
+                        help="(retrieve) poll until all jobs are DONE, then retrieve")
+    parser.add_argument("--poll", type=int, default=120, help="seconds between polls with --wait")
     parser.add_argument("--force", action="store_true",
                         help="submit again even if job_ids.json already has a job")
     args = parser.parse_args(argv)
