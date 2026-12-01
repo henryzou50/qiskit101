@@ -4,33 +4,25 @@ _Build log for the overnight build (Dec 1, 2026). **Summary first**, then the de
 
 ## Summary: read this first
 
-### ⚠️ Hardware jobs: NOT submitted (your IBM Quantum API key has expired)
-Both saved accounts fail with *"Provided API key has expired."* So there are **no ibm_pittsburgh results yet**, and **no job IDs** (`data/job_ids.json` doesn't exist).
-Everything else is built and tested. The hardware sections of notebooks 02 and 03 are committed **without outputs** and fill in once you run the steps below.
-**Morning steps (about 5 min of your time, plus queue wait):**
+### Hardware jobs: done (Dec 1, 2026)
+The first overnight attempt failed because the saved IBM Quantum API key had expired (see the 02:15 log entry). In the morning you saved a new key and submitted both jobs; they ran on `ibm_pittsburgh` at 16:08 UTC.
+
+| Experiment | Job ID | Shots | Result |
+|---|---|---|---|
+| SQD (N₂, notebook 02) | `dc7f1pts2omc738ji630` | 100,000 | 48.4 mHa above the reference at `max_dim=300`; **16.2 mHa** at the tutorial's `max_dim=1000` |
+| SKQD (Anderson model, notebook 03) | `dc7f1qqnj2vs73docn00` | 8 × 500 | error 1.5 × 10⁻³ (units of the hopping *t*) |
+
+Notebooks 02 and 03 were re-executed against this data (02: 128 s, 03: 109 s, no errors). See the "Morning" log entry at the end for details.
+
+To redo the hardware runs from scratch (for example on another device):
 
 ```bash
-cd ~/Documents/GitHub/qiskit101 && source .venv/bin/activate
-
-# 1. Create a new API key at https://quantum.cloud.ibm.com, then save it (overwrites the expired one).
-#    Prompts for the key so it doesn't land in your shell history:
-python -c "import getpass; from qiskit_ibm_runtime import QiskitRuntimeService as S; S.save_account(token=getpass.getpass('API key: '), instance=input('Instance CRN: '), set_as_default=True, overwrite=True)"
-
-# 2. Submit both jobs (1 SQD job: 100k shots; 1 SKQD job: 8 circuits × 500 shots). Job IDs go to data/job_ids.json immediately.
-python scripts/hardware_jobs.py submit
-
-# 3. Wait for both to finish, then save bitstrings + metadata to data/ (also fills the results tables in README.md and data/README.md)
-python scripts/hardware_jobs.py retrieve --wait
-
-# 4. Re-execute notebooks 02 and 03 so the committed outputs show the real hardware results (~2 min each)
-python scripts/execute_notebooks.py 02 03
-
-# 5. Look over the outputs (see "check before presenting"), then commit and push
-git add data notebooks README.md && git commit -m "Add ibm_pittsburgh hardware results" && git push
+python scripts/hardware_jobs.py submit            # 1 SQD job + 1 SKQD job; IDs go to data/job_ids.json immediately
+python scripts/hardware_jobs.py retrieve --wait   # saves data/ files and refreshes the README tables
+python scripts/execute_notebooks.py 02 03         # re-executes the notebooks against the saved data
 ```
 
-`hardware_jobs.py submit --dry-run` works without an account; it transpiles against FakePittsburgh as a sanity check.
-If ibm_pittsburgh has a very long queue: `submit --backend <other Heron>` works, but the notebooks load files named `*_ibm_pittsburgh_*` and draw the FakePittsburgh gate map, so you'd need to edit those two spots in each notebook.
+`submit --dry-run` works without an account. Results from a backend other than ibm_pittsburgh need two small notebook edits (file names and the FakePittsburgh gate map).
 
 ### What's in the repo
 | Item | Status |
@@ -40,8 +32,8 @@ If ibm_pittsburgh has a very long queue: `submit --backend <other Heron>` works,
 | `requirements.txt`: pinned; pip resolves **all binary wheels** for Windows x64, macOS arm64, and Linux x86_64 (Py 3.11–3.13) | ✅ |
 | `notebooks/01_qiskit_101.ipynb`: ~30 min, no account, 3 exercises with hidden solutions, fully executed (~8 s) | ✅ |
 | `slides/qiskit_101.pptx`: 17 slides + speaker notes, figures from notebook 01 | ✅ (please flip through once in PowerPoint; see the 03:10 log entry) |
-| `notebooks/02_sqd_tutorial.ipynb`: upstream copy + beginner notes + (a)/(b) toggle + laptop-friendly mode | ✅ code / ⏳ hardware outputs |
-| `notebooks/03_skqd_tutorial.ipynb`: same treatment; marked as the "finished early?" follow-up | ✅ code / ⏳ hardware outputs |
+| `notebooks/02_sqd_tutorial.ipynb`: upstream copy + beginner notes + (a)/(b) toggle + laptop-friendly mode | ✅ (executed with ibm_pittsburgh results) |
+| `notebooks/03_skqd_tutorial.ipynb`: same treatment; marked as the "finished early?" follow-up | ✅ (executed with ibm_pittsburgh results) |
 | `scripts/`: `hardware_jobs.py`, `execute_notebooks.py`, `verify_install.py`, slide builders | ✅ |
 
 **Testing done:** the full "load saved results" path was run end to end in a **fresh venv built only from requirements.txt**, using synthetic stand-in data (same file formats; never committed). That covered all three notebooks, `verify_install.py`, the README table generator, and `execute_notebooks.py`.
@@ -54,7 +46,7 @@ If ibm_pittsburgh has a very long queue: `submit --backend <other Heron>` works,
 
 ### Check before presenting
 1. **Make the GitHub repo public** (it's private). Colab badges, the Colab `git clone` cell, and the QR code on slide 3 all need it.
-2. After step 4: read the hardware outputs in 02/03, especially the energy error at the laptop-friendly `max_dim=300`, and confirm the "how to read these results" text still fits. Upstream got 14.7 mHa at `max_dim=1000`; expect somewhat worse at 300.
+2. ~~Check the energy-error text against the real data~~ Done: the "how to read these results" note in notebook 02 now quotes the real numbers (48 mHa at 300, 16 mHa at 1000).
 3. **SQD post-processing default changed:** tutorial `max_dim=1000` took ~12.5 min on this M2 Max, so notebook 02 defaults to `LAPTOP_FRIENDLY=True` (`max_dim=300`, ~2 min here). Toggle documented in the notebook.
 4. Flip through `slides/qiskit_101.pptx` in PowerPoint (my visual QA used an approximate renderer). **PowerPoint may have a leftover dialog from my export attempt; it's safe to cancel.**
 5. The session date is **Tuesday**, Dec 1, 2026 (I double-checked; easy to get wrong).
@@ -113,7 +105,7 @@ Timings on this M2 Max (12 cores, 64 GB), 5 configuration-recovery iterations, 1
 - Copied from upstream origin/main; MDX-only syntax removed (front matter, `{/* cspell */}`, `<Admonition>`); docs-relative links (`/docs/...`) made absolute (`https://quantum.cloud.ibm.com/docs/en/...`). Images link to IBM's public copies (`https://quantum.cloud.ibm.com/docs/images/...`), which keeps the repo light and renders on GitHub.
 - The upstream single giant hardware cell is **split into Steps 1–4**, with the (a)/(b) toggle (`RUN_ON_HARDWARE`, default False) and `BACKEND_NAME` (default None → least busy, as upstream).
 - In mode (b), Step 2 still builds and transpiles the ansatz, against `FakePittsburgh`, so attendees see the transpilation. The stats of the circuit that *actually ran* are printed from the saved metadata.
-- Added: 🟢 beginner boxes, a high-level circuit drawing, top-5 bitstrings, a gate map of the qubits used on ibm_pittsburgh, electron-count histograms (SQD), valid-fraction-per-Krylov-circuit bar chart (SKQD), a timing print, and adaptive y-limits on the energy-error plots (upstream hard-codes 1e-3..1e-1, which could clip the reduced-max_dim results). Every change is marked "workshop change" or "Added for this workshop".
+- Added: beginner boxes, a high-level circuit drawing, top-5 bitstrings, a gate map of the qubits used on ibm_pittsburgh, electron-count histograms (SQD), valid-fraction-per-Krylov-circuit bar chart (SKQD), a timing print, and adaptive y-limits on the energy-error plots (upstream hard-codes 1e-3..1e-1, which could clip the reduced-max_dim results). Every change is marked "workshop change" or "Added for this workshop".
 - Colab: the first cell installs pinned packages only when running in Colab, and for 02/03 it `git clone`s the repo for `data/`. **This only works once the repo is public** (it's currently PRIVATE).
 
 ### 02:50 — Notebook 01
@@ -141,3 +133,9 @@ Timings on this M2 Max (12 cores, 64 GB), 5 configuration-recovery iterations, 1
 
 ### 03:45 — Link check
 - All 27 quantum.cloud.ibm.com links in the notebooks and READMEs return HTTP 200 (control: a made-up page returns 404). Docs pages were reorganized recently (e.g. save-credentials is now under `/ibm-quantum-compute/`), so I used the current canonical paths.
+
+### Morning (Dec 1) — Hardware results in, notebooks re-executed
+- Jobs `dc7f1pts2omc738ji630` (SQD) and `dc7f1qqnj2vs73docn00` (SKQD) ran on ibm_pittsburgh at 16:08 UTC. Retrieved data is in `data/` (about 2 MB); the README tables are filled in.
+- SQD: only 0.083% of the 100k shots have the right electron count (5α, 5β), so configuration recovery does most of the work. Final error 48.4 mHa at `max_dim=300` (90 s of post-processing). I also ran the same data at `max_dim=1000` in a scratch copy: **16.2 mHa** in 563 s, close to upstream's published 14.7 mHa. The beginner note in notebook 02 originally said "a few to a few tens of milli-Hartree"; it now quotes both real numbers.
+- SKQD: the valid-shot fraction falls from 70% (k=0) to 1–7% for the deeper Krylov circuits; final error 1.5 × 10⁻³. The existing notes fit.
+- At your request, removed the emoji markers (✏️ 🟢 ⚙️ ⏱️ 🚀) from all three notebooks. Only markdown and code comments changed, so notebook 01 wasn't re-executed.
