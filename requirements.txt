@@ -1,0 +1,17 @@
+# qiskit101 – pinned, tested versions (Python 3.11, 3.12 or 3.13; 3.12 recommended)
+# Install with:  pip install -r requirements.txt
+
+# Core Qiskit
+qiskit[visualization]==2.6.2
+qiskit-ibm-runtime==0.52.1
+qiskit-aer==0.18.4
+
+# SQD / SKQD tutorials (notebooks 02 and 03)
+qiskit-addon-sqd==0.14.1
+ffsim==0.0.86
+pyscf==2.15.0        # NOT 2.15.1: that release has no Apple Silicon wheel
+scipy==1.17.1
+
+# Notebooks and plotting
+jupyter==1.1.1
+matplotlib==3.11.2
